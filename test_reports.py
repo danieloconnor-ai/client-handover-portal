@@ -1,6 +1,6 @@
 import sqlite3
 import unittest
-from reports import latest, publish, setup
+from reports import StaleRevision, latest, publish, setup
 
 
 class HandoverTests(unittest.TestCase):
@@ -31,3 +31,12 @@ class HandoverTests(unittest.TestCase):
         publish(self.db, "crew", "alder", self.day, "Three rooms complete")
         self.assertEqual(latest(self.db, "client-a", "alder", self.day), (2, "Three rooms complete"))
         self.assertEqual(self.db.execute("SELECT COUNT(*) FROM report").fetchone()[0], 2)
+
+    def test_stale_retry_preserves_published_copy(self):
+        publish(self.db, "crew", "alder", self.day, "Updated", expected_revision=1)
+        with self.assertRaises(StaleRevision):
+            publish(self.db, "crew", "alder", self.day, "Old tab", expected_revision=1)
+        self.assertEqual(latest(self.db, "client-a", "alder", self.day), (2, "Updated"))
+        with self.assertRaises(PermissionError):
+            publish(self.db, "client-b", "alder", self.day, "Old tab", expected_revision=0)
+        publish(self.db, "crew", "alder", "new day", "First", expected_revision=0)
