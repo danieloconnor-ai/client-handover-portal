@@ -12,6 +12,10 @@ function render(){
   const supervisor=view==='Supervisor', selected=supervisor?'Alder House':site;
   const visible=selected==='Alder House'?report:null;
   el('p',supervisor?'Supervisor · Draft':'Client · Published updates',panel,'eyebrow');el('h2',selected,panel);
+  document.querySelector('#guide').textContent = supervisor
+    ? 'Tick the finished areas, leave a note for the client, then choose Publish client update.'
+    : visible ? 'Published. You’re seeing the client’s copy. Compare the area statuses and note with what you entered.'
+    : 'This client has no published update. Choose Supervisor to prepare an Alder House handover.';
   if(supervisor){
     areas.forEach((name,i)=>{const row=el('label',name,panel,'area');const box=document.createElement('input');box.type='checkbox';box.checked=draft[i];row.append(box);box.onchange=()=>{draft[i]=box.checked;dirty=true;publish.disabled=false;};});
     const label=el('label','Handover note for the client',panel);const field=document.createElement('textarea');label.append(field);field.maxLength=500;field.placeholder='For example, west stairwell reopens tomorrow at 08:00.';field.value=note;
