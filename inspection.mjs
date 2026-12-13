@@ -1,4 +1,5 @@
-import {inspectionDemo} from './inspection-policy.mjs?v=3';
+import {matchRule} from "./reviewer/claim-language.js";
+import {inspectionDemo} from './inspection-policy.mjs';
 const el = id => document.getElementById(id);
 const draft = el('message');
 let model;
@@ -52,7 +53,7 @@ el('check').onclick = () => {
   el('publish').hidden = ready || !ok;
   el('publish').textContent = 'Publish corrected update';
   el('status').textContent = ok ? (ready ? 'R1 supports this draft. Receive the later inspection before publishing.' : 'R2 supports your corrected draft. You can publish it to the client.')
-    : ready ? 'R1 says the atrium can reopen. For example, “The atrium can reopen now.”' : 'R2 marks the atrium closed. Update the room status, for example “The atrium is closed.” Then check your draft again.';
+    : ready ? 'R1 says the atrium can reopen. For example, “The atrium can reopen now.”' : 'R2 only confirms the atrium is closed. Give the room status in one sentence. Leave out reasons and reopening times, or use the suggestion below.';
   if (ok) el(ready ? 'change' : 'publish').focus();
   else el('status').focus();
 };

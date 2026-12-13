@@ -1,4 +1,4 @@
-<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Can the atrium reopen? · Client handover portal</title><link rel="stylesheet" href="style.css?v=inspection3"></head><body>
+<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Can the atrium reopen? · Client handover portal</title><link rel="stylesheet" href="style.css"></head><body>
 <header><strong>HELIX LONDON</strong><a href="./">Client handover portal</a></header>
 <main><section class="intro"><p class="eyebrow">Fictional job · Juniper House</p><h1>Can the atrium reopen?</h1><p>You work in facilities. The manager needs to know whether visitors can use the atrium. Check the suggested reply, then see if it still holds up after a second inspection.</p></section>
 <nav class="rail" aria-label="Demo views"><div class="tools"><button id="operator" aria-pressed="true">Operator</button><button id="client" aria-pressed="false">Client preview</button></div><button id="restart">Restart demo</button></nav>
@@ -6,11 +6,11 @@
 <label for="message">Your draft for the facilities manager</label><textarea id="message" maxlength="500" aria-describedby="status">The atrium can reopen now.</textarea>
 <p tabindex="-1" id="status" class="state" role="status">Check your draft against the first inspection.</p>
 <button id="check">Check draft</button> <button class="primary" id="change" hidden>Simulate supervisor re-inspection</button> <button id="publish" class="primary" hidden>Publish to client</button>
-<button hidden id="suggest">Use suggested correction</button></section>
+<button hidden id="suggest">Use “The atrium is closed.”</button></section>
 <section class="panel" id="client-panel" hidden><p class="eyebrow">Preview · Facilities manager</p><h2 tabindex="-1" id="client-title">Juniper House · Atrium</h2><p class="state" id="published"></p><p id="receipt"></p><button id="back">Return to operator</button></section>
 <aside id="progress"><h3>Handover progress</h3>
 <ol id="steps"><li>Check the suggested draft</li><li>Get the new inspection</li><li>Correct and recheck</li><li>Publish to the manager</li></ol>
 <p id="visibility" role="status"></p></aside></div>
 <footer>Practice only · Fictional records · No client receives a message.
 <a href="https://github.com/danieloconnor-ai/client-handover-portal">View code and tests</a></footer>
-</main><script src="reviewer/claim-language.js"></script><script type="module" src="inspection.mjs?v=3"></script></body></html>
+</main><script type="module" src="inspection.mjs"></script></body></html>
