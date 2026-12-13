@@ -6,3 +6,24 @@
 button, select { min-height:48px; }
 button.primary { margin:4px 6px 4px 0; }
 @media(max-width:650px) { .intro { padding:12px 0; } .panel button.primary { width:100%; } .guide { padding:12px; } }
+
+/* Keep the current inspection and the next decision together. */
+.grid { align-items: start; }
+.grid > #client-panel { grid-column: 1 / -1; }
+#log { list-style: none; padding: 0; }
+#log li:first-child, #published { font-weight: 650; }
+#log li + li { color: var(--muted); font-size: .9rem; }
+#steps li { padding: .5rem; border-bottom: 1px solid var(--line); }
+#steps [aria-current] { background: #e3eee8; color: var(--teal); font-weight: 700; }
+#desk button { margin: 4px 0; }
+#desk textarea { border: 1px solid var(--muted); border-radius: 7px; margin-bottom: 0; }
+#desk textarea[aria-invalid=true] { border-color: #97430c; }
+#desk-title, #status { scroll-margin-top: 1rem; }
+#published { overflow-wrap: anywhere; }
+@media (max-width: 650px) {
+  #desk button { width: 100%; }
+  #progress h3, #steps { display: none; }
+  #progress { padding: 12px; }
+  #visibility { margin: 0; }
+  .rail { gap: 8px; }
+}
