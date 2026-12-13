@@ -22,7 +22,7 @@ The browser tour uses fictional records held in the current tab. Its account swi
 
 Run `python3 -m http.server 8000` from this directory and open localhost:8000. Run `python3 -m unittest -v` for the data-access tests. They check both directions of client isolation, refused writes and preserved revision history.
 
-[Daniel on LinkedIn](https://www.linkedin.com/in/daniel-pristinecarpet/) · [Discuss a project with HELIX](https://helixlondon.co.uk/contact/)
+[Daniel on LinkedIn](https://www.linkedin.com/in/danieloconnor-ai/) · [Discuss a project with HELIX](https://helixlondon.co.uk/contact/)
 
 In the SQLite reference, a supervisor editing a previously read report can pass `expected_revision` to `publish` (zero for a new day). A stale save raises `StaleRevision` and preserves the latest copy. Run `python3 -m unittest -v` to check the retry and site boundaries.
 
