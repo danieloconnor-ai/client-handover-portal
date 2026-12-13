@@ -19,3 +19,9 @@ Run `python3 -m http.server 8000` from this directory and open localhost:8000. R
 [Daniel on LinkedIn](https://www.linkedin.com/in/daniel-pristinecarpet/) · [Discuss a project with HELIX](https://helixlondon.co.uk/contact/)
 
 In the SQLite reference, a supervisor editing a previously read report can pass `expected_revision` to `publish` (zero for a new day). A stale save raises `StaleRevision` and preserves the latest copy. Run `python3 -m unittest -v` to check the retry and site boundaries.
+
+### When a room closes before the handover goes out
+
+[Try the inspection-change demo](https://danieloconnor-ai.github.io/client-handover-portal/inspection.html). Check the operator’s draft, receive the later inspection and try to publish. Switch to the client view before and after fixing the wording.
+
+This static exercise includes a local copy of the [reviewer’s reopening language rules](https://github.com/danieloconnor-ai/ai-handover-reviewer/blob/9a0dc688f762ee6e1fbf1a6e1a019b8242ac718f/docs/claim-language.js). The portal adds a closed-room rule and binds each check to the exact draft and inspection ID. Publication rechecks both. The demo runs in one browser tab with fictional data. Run `node --test inspection.test.mjs` for the publication regression.
