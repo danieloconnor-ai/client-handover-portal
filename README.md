@@ -25,3 +25,11 @@ In the SQLite reference, a supervisor editing a previously read report can pass 
 [Try the inspection-change demo](https://danieloconnor-ai.github.io/client-handover-portal/inspection.html). Check the operator’s draft, receive the later inspection and try to publish. Switch to the client view before and after fixing the wording.
 
 This static exercise includes a local copy of the [reviewer’s reopening language rules](https://github.com/danieloconnor-ai/ai-handover-reviewer/blob/9a0dc688f762ee6e1fbf1a6e1a019b8242ac718f/docs/claim-language.js). The portal adds a closed-room rule and binds each check to the exact draft and inspection ID. Publication rechecks both. The demo runs in one browser tab with fictional data. Run `node --test inspection.test.mjs` for the publication regression.
+
+### Try the closure on a phone
+
+[Check the Juniper House draft](https://danieloconnor-ai.github.io/client-handover-portal/inspection.html). Get the second inspection and try publishing the earlier draft. Check the empty client preview. Return to the operator, correct the room status, check it and publish. Only the checked correction should appear.
+
+Daniel O’Connor maintains the browser walkthrough and a separate Node 24 SQLite example. Both import the same JavaScript closure reviewer. It accepts a single recognised atrium status and holds unfamiliar wording, extra promises and other rooms. Pages keeps each walkthrough in its own tab. The SQLite example takes a trusted principal, checks job membership and the latest inspection in the write statement, and permits one publication per inspection. It has no hosted API or login.
+
+Run `node --test inspection.test.mjs store.test.mjs` and `node performance.mjs` with Node 24. For the touch test, install Chrome and run `npm ci`, serve this directory with `python3 -m http.server 18743 --bind 127.0.0.1` and run `node journey.cjs`. Pass a full inspection URL to test a deployed copy.

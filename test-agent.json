@@ -1,0 +1,8 @@
+{
+  "ci": ["node","--test","inspection.test.mjs","store.test.mjs"],
+  "unit": ["node","--test","inspection.test.mjs"],
+  "integration": ["python3","-m","unittest","-v"],
+  "e2e": ["node","journey.cjs"],
+  "performance": ["node","performance.mjs"],
+  "security": ["node","--test","store.test.mjs"]
+}

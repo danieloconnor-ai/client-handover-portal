@@ -1,9 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
-import vm from 'node:vm';
 import {inspectionDemo} from './inspection-policy.mjs';
-const classify = vm.runInNewContext(readFileSync(new URL('./reviewer/claim-language.js',import.meta.url),'utf8')+'\nmatchRule');
+import {matchRule as classify} from './reviewer/claim-language.js';
 test('publication uses the checked draft and latest inspection; client sees only the published copy', () => {
   const gate=inspectionDemo(classify), initial='The atrium can reopen now.', update='The atrium is closed.';
   assert.equal(gate.check(initial),true);
@@ -19,4 +17,17 @@ test('publication uses the checked draft and latest inspection; client sees only
   assert.equal(gate.check(initial),false);
   assert.equal(gate.publish(initial),false);
   assert.equal(gate.published.text,update);
+});
+
+test('closure wording preserves room, timing and scope', () => {
+  const gate = inspectionDemo(classify);
+  gate.closeRoom();
+  for (const text of ['The atrium is currently closed.', 'Visitors can’t enter the atrium yet.', 'Atrium is closed for now.']) {
+    assert.equal(gate.check(text), true);
+    assert.equal(gate.publish(text), true);
+    assert.equal(gate.publish(text), false);
+  }
+  for (const text of ['The atrium is not closed.', 'The atrium is closed until Friday.', 'Atrium is closed. We called.', 'The lobby is closed.', 'The atrium is closed?' ]) {
+    assert.equal(gate.check(text), false);
+  }
 });

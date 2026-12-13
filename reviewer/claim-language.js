@@ -61,3 +61,4 @@ function assessReply(message, events, state) {
     : missingRoom || missingNotice ? "Incomplete reply" : "Supported reply";
   return {clauses, firstIssue, verdict, missingRoom, missingNotice};
 }
+export {matchRule};
