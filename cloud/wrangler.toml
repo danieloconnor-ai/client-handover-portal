@@ -1,0 +1,22 @@
+name = "juniper-handover"
+main = "worker.mjs"
+compatibility_date = "2026-01-01"
+workers_dev = true
+preview_urls = false
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "juniper-demo"
+database_id = "440b0509-d29f-46df-9524-2c2c8efa363c"
+
+[triggers]
+crons = ["17 * * * *"]
+
+[[ratelimits]]
+name = "START_LIMIT"
+namespace_id = "1001"
+simple = { limit = 10, period = 60 }

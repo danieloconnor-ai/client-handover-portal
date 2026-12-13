@@ -1,5 +1,11 @@
 # The end-of-day handover
 
+[Try the live two-device handover](https://juniper-handover.danieloconnor1778.workers.dev/)
+
+Start a session on a laptop. Copy the client link to a phone and keep the operator tab open. Check the draft, simulate the second inspection, correct the room status and publish. The phone displays the published correction. Use fictional details only. Anyone with the client link can read that session. End the session to revoke future reads. Sessions expire after one hour. A previously loaded message may stay visible until the next refresh.
+
+The live version uses a Cloudflare Worker and D1. The GitHub Pages examples below run in one browser tab. To exercise the cloud version with Chrome installed, run `npm ci` then `node cloud/check.cjs https://juniper-handover.danieloconnor1778.workers.dev`. This creates fictional test sessions.
+
 [Open the interactive client portal](https://danieloconnor-ai.github.io/client-handover-portal/)
 
 A facilities manager wants to know which areas can reopen. A supervisor needs to record the answer before leaving site. This fictional walkthrough shows both sides of the same update.
