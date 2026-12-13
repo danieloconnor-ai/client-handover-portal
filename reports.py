@@ -11,7 +11,11 @@ def setup(db):
     """)
 
 
-def publish(db, principal, site, day, note):
+class StaleRevision(ValueError):
+    """The caller edited a revision that has since been replaced."""
+
+
+def publish(db, principal, site, day, note, *, expected_revision=None):
     with db:
         result = db.execute("""
           INSERT INTO report(site,day,revision,note)
@@ -19,8 +23,16 @@ def publish(db, principal, site, day, note):
                          WHERE site=? AND day=?),?
           WHERE EXISTS(SELECT 1 FROM membership WHERE principal=?
                        AND site=? AND role='supervisor')
-        """, (site, day, site, day, note, principal, site))
+          AND (? IS NULL OR ? = (SELECT COALESCE(MAX(revision),0) FROM report
+                                  WHERE site=? AND day=?))
+        """, (site, day, site, day, note, principal, site, expected_revision, expected_revision, site, day))
         if result.rowcount != 1:
+            authorized = db.execute(
+                "SELECT 1 FROM membership WHERE principal=? AND site=? AND role='supervisor'",
+                (principal, site),
+            ).fetchone()
+            if authorized:
+                raise StaleRevision("A newer handover exists. Read it before publishing.")
             raise PermissionError("Site unavailable")
 
 
