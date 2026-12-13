@@ -16,8 +16,10 @@ async function run() {
     await other.click('#start');
     await other.waitForSelector('#link',{timeout:6000});
     const separate = await other.inputValue('#link');
-    await other.goto(separate);
-    await other.getByText(/Waiting for a published/).waitFor({timeout:5000});
+    await other.close();
+    const independent = await browser.newPage();
+    await independent.goto(separate);
+    await independent.getByText(/Waiting for a published/).waitFor({timeout:5000});
     await mac.click('#next');
     await mac.click('#next');
     await mac.getByText(/R2 · Closed/).waitFor({timeout:5000});
@@ -25,7 +27,7 @@ async function run() {
     await mac.click('#next');
     await mac.click('#next');
     await phone.getByText('The atrium is closed.').waitFor({timeout:12000});
-    assert.match(await other.innerText('#status'),/Waiting/);
+    assert.match(await independent.innerText('#status'),/Waiting/);
     await mac.click('#end');
     await mac.waitForSelector('#start');
     await phone.reload();

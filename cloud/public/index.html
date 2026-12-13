@@ -1,13 +1,45 @@
-<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Juniper House · Live handover</title><link rel="stylesheet" href="/style.css"></head>
-<body><header><strong>HELIX LONDON</strong>Fictional handover · Juniper House</header>
-<main><section class="intro"><p class="eyebrow" id="role">Facilities team</p><h1>Can the atrium reopen?</h1></section>
-<section class="panel"><p id="status" class="state" role="status">Start a one-hour practice session. Open the private client link on your phone to watch the handover arrive.</p>
-<button class="primary" id="start">Start a session</button>
-<div id="desk" hidden><label for="link">Read-only link for your phone · Anyone with this link can view the update.</label>
-<input id="link" readonly><button id="copy">Copy client link</button>
-<p id="record"></p><label for="draft">Your private draft for the facilities manager</label>
-<textarea id="draft" maxlength="500">The atrium can reopen now.</textarea>
-<button id="next" class="primary">Check draft</button>
-<button id="end">End session and revoke link</button></div>
-</section></main><script type="module" src="/demo.mjs"></script></body></html>
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Juniper House · Live handover</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header><strong>HELIX <span>LONDON</span></strong><span>Handover demo</span></header>
+<main>
+  <section class="hero">
+    <p class="eyebrow" id="role">Facilities team</p>
+    <h1 id="title">Can the atrium reopen?</h1>
+    <p id="brief">You’re updating the facilities manager at Juniper House. Check the inspection, then decide what’s safe to publish.</p>
+    <div class="atrium" aria-hidden="true"></div>
+  </section>
+  <section class="panel">
+    <div id="welcome">
+      <h2>Try it on two devices</h2>
+      <p>Start here as the operator. Open the client link on your phone to see exactly what the manager receives.</p>
+      <button class="primary" id="start">Start a session</button>
+      <small>One hour · Fictional records · No sign-in</small>
+    </div>
+    <div id="desk" hidden>
+      <section class="pair">
+        <label for="link">Client view on your phone</label>
+        <div class="row"><input id="link" readonly><button id="copy">Copy client link</button></div>
+        <small id="copied" role="status">Anyone with this link can read the published update.</small>
+      </section>
+      <p class="eyebrow" id="step">Latest inspection</p>
+      <p id="record"></p>
+      <label id="label" for="draft">Private draft for the facilities manager</label>
+      <textarea id="draft" maxlength="500" aria-describedby="status">The atrium can reopen now.</textarea>
+    </div>
+    <p id="status" role="status"></p>
+    <div id="actions" hidden>
+      <button id="next" class="primary">Check draft</button>
+      <button id="end">End session and revoke link</button>
+    </div>
+    <p id="detail" hidden></p>
+  </section>
+</main>
+<script type="module" src="/demo.mjs"></script>
+</body></html>
