@@ -21,11 +21,11 @@ function render(){
     const label=el('label','Handover note for the client',panel);const field=document.createElement('textarea');label.append(field);field.maxLength=500;field.placeholder='For example, west stairwell reopens tomorrow at 08:00.';field.value=note;
     const publish=el('button','Publish client update',panel,'primary');publish.disabled=!dirty;
     field.oninput=()=>{note=field.value;dirty=true;publish.disabled=false;};
-    publish.onclick=()=>{report={checked:[...draft],note:note.trim(),time:new Date(),version:(report?.version??0)+1};dirty=false;view='Client';site='Alder House';render();};
+    publish.onclick=()=>{report={checked:[...draft],note:note.trim(),time:new Date(),version:(report?.version??0)+1};dirty=false;view='Client';site='Alder House';render();const heading=panel.querySelector('h2');heading.tabIndex=-1;heading.focus();};
   }else{
     const label=el('label','Fictional client account ',panel);const select=document.createElement('select');label.append(select);
     for(const name of ['Alder House','Wren Court']){const o=el('option',name,select);o.selected=name===site;}
-    select.onchange=()=>{site=select.value;render();};
+    select.onchange=()=>{site=select.value;render();panel.querySelector('select').focus();};
     if(visible){
       el('p','Published '+visible.time.toLocaleString('en-GB')+' · Update '+visible.version,panel,'state');
       areas.forEach((name,i)=>{const row=el('div',name,panel,'area');el('strong',visible.checked[i]?'Complete':'Outstanding',row);});
@@ -33,7 +33,7 @@ function render(){
     }else el('p','No update has been published for this site yet.',panel,'state');
   }
   el('p','Daily progress',side,'eyebrow');el('h2',visible?visible.checked.filter(Boolean).length+' of 3 areas complete':'Awaiting a report',side);
-  el('p',supervisor?'Draft changes reach the client only when you publish.': 'Only the latest published handover for this site appears here.',side);
+  el('p',supervisor?(dirty?'Draft changes reach the client only when you publish.':'The client has this version. Change an area or note to publish an amendment.'): 'Only the latest published handover for this site appears here.',side);
   el('small','Public walkthrough with fictional records. Reset clears this session.',side);
   document.querySelector('#feedback').textContent=view+' view · '+selected;
 }
