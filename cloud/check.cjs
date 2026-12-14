@@ -22,7 +22,7 @@ async function run() {
     await independent.getByText(/Waiting for a published/).waitFor({timeout:5000});
     await mac.click('#next');
     await mac.click('#next');
-    await mac.getByText(/R2 · Closed/).waitFor({timeout:5000});
+    await mac.getByText(/Second inspection · Stay closed/).waitFor({timeout:5000});
     await mac.fill('#draft','The atrium is closed.');
     await mac.click('#next');
     await mac.click('#next');
