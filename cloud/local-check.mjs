@@ -7,8 +7,8 @@ const {fetch,db}=fixture();
 const server=createServer(async(req,res)=>{
   if(req.method==='GET'){
     const path=req.url==='/'?'/index.html':req.url;
-    if(!/^\/[\w.-]+\.(html|mjs|js|css)$/.test(path))return res.writeHead(404).end();
-    const type=path.endsWith('html')?'text/html':path.endsWith('css')?'text/css':'text/javascript';
+    if(!/^\/[\w.-]+\.(html|mjs|js|css|svg)$/.test(path))return res.writeHead(404).end();
+    const type=path.endsWith('.svg')?'image/svg+xml':path.endsWith('html')?'text/html':path.endsWith('css')?'text/css':'text/javascript';
     return res.writeHead(200,{'Content-Type':type}).end(readFileSync(new URL('./public'+path,import.meta.url)));
   }
   const chunks=[];
@@ -28,16 +28,18 @@ try {
     await desk.goto(origin);
     await desk.click('#start');
     await desk.waitForSelector('#link');
-    await phone.goto(await desk.inputValue('#link'));
+    const link=await desk.inputValue('#link');
+    assert.equal(await desk.getAttribute('#tab','href'),link);
+    await phone.goto(link);
     await desk.click('#next');
     if(early){
       await desk.click('#early');
       await phone.getByText('The atrium can reopen now.').waitFor();
     }
     await desk.click('#next');
-    await desk.getByText(/R2 · Closed/).waitFor();
+    await desk.getByText(/Second inspection · Stay closed/).waitFor();
     if(early)await phone.getByText('Do not reopen the atrium.').waitFor();
-    await desk.fill('#draft','The atrium is closed.');
+    await desk.click('#suggest');
     await desk.click('#next');
     await desk.click('#next');
     await phone.getByText('The atrium is closed.').waitFor();

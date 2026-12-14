@@ -4,9 +4,9 @@
 
 Start a session on a laptop. Copy the client link to a phone and keep the operator tab open. Check the draft, simulate the second inspection, correct the room status and publish. The phone displays the published correction. Use fictional details only. Anyone with the client link can read that session. End the session to revoke future reads. Sessions expire after one hour. A previously loaded message may stay visible until the next refresh.
 
-## Local walkthrough for a change after publication
+## When the client has already seen the first update
 
-Check the initial draft unchanged and choose **Publish R1 before reinspection**. Wait for the phone to show the clearance. Simulate the second inspection. The phone withdraws permission on its next refresh, even while the operator is editing. Check and publish “The atrium is closed.” Tap the acknowledgement on the phone and check the operator log.
+Check the initial draft unchanged and choose **Publish the reopening notice**. Open the client link on your phone or in a second tab and wait for the clearance. Simulate the second inspection. The phone withdraws permission on its next refresh, even while the operator is editing. Check and publish “The atrium is closed.” Tap the acknowledgement on the phone and check the operator log.
 
 The duty supervisor owns follow-up. After 60 seconds from withdrawal without a receipt, the open desk prompts a call. This fictional timer is for demonstration only. No alerts are sent outside the portal. Anyone with the link can acknowledge R2. This records a tap, without verifying identity or comprehension. The log expires with the session. Keep the desk open, since reloading loses operator access. Offline devices may retain stale instructions.
 

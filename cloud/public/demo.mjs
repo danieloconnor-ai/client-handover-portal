@@ -30,7 +30,7 @@ if (client) {
     try {
       await request('ack-r2',client);
       ack.hidden = true;
-      el('detail').textContent = 'Correction acknowledged.';
+      el('detail').textContent = 'You’ve confirmed the correction. Return to the supervisor tab to see the receipt.';
     } catch {
       el('detail').textContent = 'Receipt unconfirmed. Please retry or contact the duty supervisor.';
     } finally {
@@ -51,12 +51,12 @@ if (client) {
         el('detail').textContent = 'The earlier clearance has been withdrawn. A corrected handover will follow.';
       } else if (result.corrected) {
         show(result.note);
-        el('detail').textContent = result.acknowledged ? 'R2 · Correction acknowledged.' :
-          'Correction · R2 replaces the earlier permission to reopen. Please confirm below.';
+        el('detail').textContent = result.acknowledged ? 'You’ve confirmed the correction. Return to the supervisor tab to see the receipt.' :
+          'This replaces the earlier reopening notice. Confirm below, then return to the supervisor tab.';
       } else {
         show(result.note || 'Waiting for a published handover.');
-        el('detail').textContent = result.opened ? 'R1 · Keep this page open for changes.' :
-          result.note ? 'Published following the 11:59 inspection (R2).' : 'Updates appear here automatically.';
+        el('detail').textContent = result.opened ? 'Return to the supervisor tab to run the second inspection. Keep this view open.' :
+          result.note ? 'The supervisor published this after the second inspection.' : 'Return to the supervisor tab to publish the first update. This page refreshes automatically.';
       }
     } catch (error) {
       ack.hidden = true;
@@ -98,14 +98,18 @@ if (client) {
   }
   bind('start',async()=>{
     session = await request('start');
+    document.body.className = 'operator';
     el('welcome').hidden = true;
     el('actions').hidden = false;
     el('brief').textContent = 'Juniper House · Operator workspace';
     el('title').textContent = 'Atrium handover';
     el('desk').hidden = false;
     el('link').value = location.origin+'/#'+session.client;
-    el('record').textContent = '11:42 · R1 · Ready to reopen';
-    show('Open the client link on your phone. Then check the draft on this device.');
+    el('tab').href = el('link').value;
+    el('role').textContent = 'Duty supervisor';
+    el('brief').textContent = 'Open the client view, then come back here to check the draft.';
+    el('record').textContent = 'First inspection · Ready to reopen';
+    show('The first inspection says the room can reopen. Check the draft before you send it.');
   });
   bind('copy',async()=>{await navigator.clipboard.writeText(el('link').value);el('copied').textContent = 'Link copied. Open it on your phone.';});
   let early = false;
@@ -116,17 +120,22 @@ if (client) {
       const r = await request('progress',session.operator);
       el('history').textContent = [
         'Owner · '+r.owner,
-        stamp(r.opened)+' · R1 published',
+        stamp(r.opened)+' · Reopening notice sent',
         r.withdrawn && stamp(r.withdrawn)+' · Clearance withdrawn',
-        r.corrected && stamp(r.corrected)+' · R2 published',
-        r.acknowledged && stamp(r.acknowledged)+' · Client link acknowledged R2'
+        r.corrected && stamp(r.corrected)+' · Correction sent',
+        r.acknowledged && stamp(r.acknowledged)+' · Correction acknowledged'
       ].filter(Boolean).join('\n');
       follow.dataset.due = String(r.callDue);
       follow.textContent = r.acknowledged ? 'Receipt confirmed.' :
         r.callDue ? 'Call the facilities manager now. No acknowledgement received.' :
         r.withdrawn ? 'Call if unconfirmed in '+(60-r.elapsed)+' seconds.' :
-        'Check the phone, then simulate the next inspection.';
-      if (r.acknowledged) return;
+        'Check the client view, then simulate the next inspection.';
+      if (r.callDue && next.hidden) show(follow.textContent);
+      if (r.acknowledged) {
+        show('The client confirmed the correction. You can end the session now.');
+        el('brief').textContent = 'Handover complete. The history below shows when the client responded.';
+        return;
+      }
     } catch (error) {
       follow.textContent = error.message+' Confirm directly with the manager.';
       if (error.message === 'This session has ended.') return;
@@ -137,38 +146,57 @@ if (client) {
     if (checked !== draft.value || closed || early) return;
     await request('open',session.operator);
     early = true;
+    next.classList.add('primary');
+    next.textContent = 'Simulate second inspection';
+    el('brief').textContent = 'Once the reopening notice appears in the client view, run the second inspection here.';
     draft.readOnly = true;
     el('label').textContent = 'Published update';
     el('early').hidden = true;
     el('timeline').hidden = false;
-    show('R1 published. Check the phone before the second inspection.');
+    show('Reopening notice sent. Check the client view before the second inspection.');
     progress();
   });
-  draft.oninput = ()=>{ el('early').hidden = true; checked = null; next.textContent = 'Check draft'; };
+  bind('suggest',async()=>{
+    draft.value = 'The atrium is closed.';
+    draft.oninput();
+    show('Check the revised draft against the second inspection.');
+  });
+  draft.oninput = ()=>{
+    next.classList.add('primary');
+    el('suggest').hidden = !closed || reviewClosure(draft.value);
+    show(closed ? 'Check your revised draft.' : 'Check the draft before you publish.');
+    el('early').hidden = true;
+    checked = null;
+    next.textContent = 'Check draft';
+  };
   bind('next',async()=>{
     if (checked !== draft.value) {
       const ok = closed ? reviewClosure(draft.value) : matchRule(draft.value.trim().replace(/[.!]$/,''))?.[1] === 'inspection';
       document.body.dataset.state = ok ? 'ready' : 'hold';
-      if (!ok) return show(closed ? 'R2 says the atrium is closed. Try “The atrium is closed.”' : 'R1 says the atrium can reopen. Check the room status.');
+      if (!ok) return show(closed ? 'The second inspection says the atrium is closed. Try “The atrium is closed.”' : 'The first inspection says the atrium can reopen. Check the room status.');
       checked = draft.value;
       el('early').hidden = closed || checked !== 'The atrium can reopen now.';
-      next.textContent = closed ? 'Publish to client' : 'Simulate second inspection';
-      show(closed ? 'R2 supports your correction. Publish it to the phone.' : 'R1 supports your draft. Simulate a new inspection now or publish first to try a later correction.');
+      next.classList.toggle('primary',el('early').hidden);
+      next.textContent = closed ? 'Publish to client' : el('early').hidden ? 'Simulate second inspection' : 'Inspect again without sending';
+      if (!closed && el('early').hidden) return show('This draft matches the inspection. Inspect again now, or restore “The atrium can reopen now.” to publish first.');
+      show(closed ? 'The new draft matches the second inspection. Publish it now.' : 'The draft matches the inspection. Publish the reopening notice, then check the client view.');
     } else if (!closed) {
       await request('close',session.operator);
       closed = true;
+      el('brief').textContent = 'The atrium must stay closed. Update the draft and check it again.';
       draft.readOnly = false;
       el('label').textContent = 'Private draft for the facilities manager';
       document.body.dataset.state = 'hold';
-      el('record').textContent = '11:59 · R2 · Closed · Replaces R1';
+      el('record').textContent = 'Second inspection · Stay closed';
       draft.oninput();
-      show(early ? 'R1 withdrawn. Publish “The atrium is closed.” and confirm receipt.' : 'The earlier draft is blocked. Change it to “The atrium is closed.” and check again.');
+      show(early ? 'The client can now see a warning. Replace the old draft with the wording below.' : 'The earlier draft is blocked. Change it to “The atrium is closed.” and check again.');
     } else {
       await request('publish',session.operator,checked);
       el('label').textContent = 'Published update';
       draft.readOnly = true;
       next.hidden = true;
-      show('Published. Check the phone in a few seconds.');
+      el('brief').textContent = early ? 'Switch to the client view and confirm the correction. Then come back here.' : 'Open the client view to see your update.';
+      show(early ? 'Waiting for the client to confirm. The one-minute timer starts when the reopening notice is withdrawn.' : 'Published. The client view updates automatically.');
     }
   });
   bind('end',async()=>{await request('end',session.operator); location.reload();});

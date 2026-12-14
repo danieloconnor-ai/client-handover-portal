@@ -7,7 +7,7 @@
   <meta name="description" content="Check a draft on your laptop, then watch the corrected update appear on your phone.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Try the live handover on two devices">
-  <meta property="og:description" content="A room closes just before you publish. Fix the draft on your laptop and see what reaches the client on your phone.">
+  <meta property="og:description" content="You’ve told the client they can reopen. Now the room has to stay closed. Try both sides of the handover.">
   <meta property="og:url" content="https://juniper-handover.danieloconnor1778.workers.dev/">
   <meta property="og:image" content="https://juniper-handover.danieloconnor1778.workers.dev/handover.png">
   <meta property="og:image:width" content="1200">
@@ -19,23 +19,30 @@
 <header><strong>HELIX <span>LONDON</span></strong><span>Handover demo</span></header>
 <main>
   <section class="hero">
-    <p class="eyebrow" id="role">Facilities team</p>
+    <p class="eyebrow" id="role">Juniper House · London</p>
     <h1 id="title">Can the atrium reopen?</h1>
-    <p id="brief">You’re updating the facilities manager at Juniper House. Check the inspection, then decide what’s safe to publish.</p>
+    <p id="brief">You’ve told the client they can let people back in. A second inspection changes that. How do you know they’ve seen the correction?</p>
     <div class="atrium" aria-hidden="true"></div>
   </section>
   <section class="panel">
     <div id="welcome">
-      <h2>Try it on two devices</h2>
-      <p>Start here as the operator. Open the client link on your phone to see exactly what the manager receives.</p>
-      <button class="primary" id="start">Start a session</button>
-      <small>One hour · Fictional records · No sign-in</small>
+      <p class="eyebrow">Interactive demo · 2 minutes</p>
+      <h2>Try both sides of the handover</h2>
+      <ol>
+        <li><strong>Start here as the supervisor.</strong> You’ll be checking a draft for the client.</li>
+        <li><strong>Open the client view</strong> on your phone or in another tab. Publish the draft as supervisor, then run a second inspection.</li>
+        <li><strong>Confirm the correction</strong> as the client, then switch back to see the receipt.</li>
+      </ol>
+      <button class="primary" id="start">Start the walkthrough →</button>
+      <small>Fictional job · No sign-in · Link expires in one hour</small>
     </div>
     <div id="desk" hidden>
       <section class="pair">
-        <label for="link">Client view on your phone</label>
+        <label for="link">Open the client view</label>
+        <a id="tab" target="_blank" rel="noopener noreferrer">View in a new tab ↗</a>
+        <small>Or copy this link to your phone. Keep this tab open.</small>
         <div class="row"><input id="link" readonly><button id="copy">Copy client link</button></div>
-        <small id="copied" role="status">Anyone with this link can read updates and acknowledge a correction.</small>
+        <small id="copied" role="status">Anyone with this link can view and confirm updates.</small>
       </section>
       <p class="eyebrow" id="step">Latest inspection</p>
       <p id="record"></p>
@@ -44,10 +51,11 @@
     </div>
     <p id="status" role="status"></p>
     <div id="actions" hidden>
+      <button id="suggest" hidden>Use “The atrium is closed.”</button>
+      <button id="early" class="primary" hidden>Publish the reopening notice</button>
       <button id="next" class="primary">Check draft</button>
-      <button id="early" hidden>Publish R1 before reinspection</button>
       <section hidden id="timeline">
-        <h2>Correction log</h2>
+        <h2>Handover history</h2>
         <p id="history"></p>
         <p id="follow" role="status"></p>
       </section>

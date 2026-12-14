@@ -48,3 +48,49 @@ body[data-state=hold] #status {color:#714510;background:#fff2d9;border-color:#bd
 #follow {font-weight:600}
 #follow[data-due=true] {padding:12px;color:#714510;background:#fff2d9}
 [hidden] {display:none!important}
+:root {background:#eeefe9;color:#183632}
+header,main {width:min(1050px,93%)}
+main {display:grid;grid-template-columns:42% 58%;overflow:hidden;box-shadow:0 16px 44px #193f3512}
+.hero,.panel {border-radius:0;min-width:0;border:0}
+.hero {background:#103e38;padding:clamp(24px,4vw,52px)}
+.atrium {transform:none;width:100%;height:240px;right:0;bottom:0;background:url('/atrium.svg') center bottom/cover no-repeat;border:0;border-radius:0;opacity:.94}
+.hero {padding-bottom:255px}
+h1 {font-size:clamp(2.6rem,5vw,4rem);line-height:1.03;margin:24px 0}
+h2 {font-size:clamp(1.75rem,3.2vw,2.4rem);margin:12px 0 20px}
+ol {list-style:none;counter-reset:step;padding:0;margin:0}
+li {counter-increment:step;padding:16px 0 16px 48px;position:relative;border-top:1px solid var(--line);color:var(--muted)}
+li strong {color:#183632}
+li:before {content:counter(step,decimal-leading-zero);position:absolute;left:0;top:14px;font:italic 1.35rem Georgia;color:#387167}
+#start {margin-top:12px}
+button {transition:background .15s}
+button:not(.primary):hover {background:#eaf2eb}
+#tab {display:inline-block;color:var(--green);text-underline-offset:4px;font-weight:600;padding:10px 0}
+#early,#ack,#suggest,#next {margin:6px 0;width:100%}
+#suggest {border-color:var(--green);color:var(--green)}
+#timeline {border-top:1px solid var(--line);margin-top:20px;padding-top:10px}
+#timeline h2 {font-size:1.6rem}
+#history {line-height:1.85}
+#follow {margin:10px 0}
+.operator .hero {padding-bottom:220px}
+.operator .panel {padding:26px 34px}
+.operator h1,.client h1 {font-size:2.55rem}
+.operator #record {font-size:1.45rem}
+.operator .pair {padding-bottom:14px;margin-bottom:16px}
+.operator textarea {min-height:72px}
+.client .panel {align-self:center}
+.client main {background:#fffefa}
+.client .hero {padding-bottom:240px}
+.client #detail {margin-bottom:14px}
+@media(max-width:790px){
+ main {display:block;border-radius:16px}
+ .hero,.operator .hero,.client .hero {padding:24px}
+ .atrium {opacity:.21;width:180px;height:170px;right:-45px}
+ .hero h1,.operator h1,.client h1 {font-size:2.2rem;margin:10px 0}
+ .panel,.operator .panel {padding:22px}
+ #brief,li {font-size:.95rem}
+ li {padding:12px 0 12px 36px}
+ li:before {top:10px}
+ .operator .row {flex-wrap:nowrap}
+ .operator .row input {flex:1}
+ .operator .row button {flex:none;width:auto}
+}
