@@ -53,6 +53,12 @@ if (client) {
         show(result.note);
         el('detail').textContent = result.acknowledged ? 'You’ve confirmed the correction. Return to the supervisor tab to see the receipt.' :
           'This replaces the earlier reopening notice. Confirm below, then return to the supervisor tab.';
+      } else if (result.automatic) {
+        show(result.note || 'Keep the atrium closed while we check.');
+        el('detail').textContent = result.opened ?
+          'The inspection passed. Go back to the supervisor tab to try a second inspection.' :
+          result.note ? 'The inspection confirmed the closure. No reply is needed.' :
+          'We’ll update this page when the supervisor has checked the room.';
       } else {
         show(result.note || 'Waiting for a published handover.');
         el('detail').textContent = result.opened ? 'Return to the supervisor tab to run the second inspection. Keep this view open.' :
@@ -87,17 +93,19 @@ if (client) {
       if (id !== 'next' || checked === draft.value) button.textContent = 'Working…';
       el('desk').inert = true;
       el('actions').inert = true;
+      el('welcome').inert = true;
       el('start').disabled = true;
       try { await action(); } catch (error) { show(error.message); }
       finally {
         if (button.textContent === 'Working…') button.textContent = caption;
         button.disabled = false;
+        el('welcome').inert = false;
         el('actions').inert = el('desk').inert = el('start').disabled = false;
       }
     };
   }
-  bind('start',async()=>{
-    session = await request('start');
+  async function begin(path) {
+    session = await request(path);
     document.body.className = 'operator';
     el('welcome').hidden = true;
     el('actions').hidden = false;
@@ -107,10 +115,71 @@ if (client) {
     el('link').value = location.origin+'/#'+session.client;
     el('tab').href = el('link').value;
     el('role').textContent = 'Duty supervisor';
+  }
+  bind('start',async()=>{
+    await begin('start');
     el('brief').textContent = 'Open the client view, then come back here to check the draft.';
     el('record').textContent = 'First inspection · Ready to reopen';
     show('The first inspection says the room can reopen. Check the draft before you send it.');
   });
+  function renderDecision(stage) {
+    session.stage = stage;
+    const [first] = stage.split('/');
+    const current = stage.split('/').at(-1);
+    const held = current === 'missing' || current === 'conflict';
+    const correction = stage.endsWith('ready/closed');
+    const ready = current === 'ready';
+    document.body.dataset.state = held ? 'hold' : 'ready';
+    el('queue').textContent = held ? '1 exception · Duty supervisor' : 'Sent automatically · Client portal';
+    el('outcome').textContent = {
+      ready:'The atrium can reopen now.',
+      missing:'Check the inspection signature',
+      conflict:'Check the floor before reopening',
+      closed:'The atrium is closed.'
+    }[current];
+    const reasons = {
+      missing:'The job is complete, but the inspection hasn’t been signed.',
+      conflict:'The inspection passed, but the floor report says it’s still wet.',
+      ready:'Job complete. Inspection signed. Floor dry.',
+      closed:'The signed inspection confirms the floor is wet.'
+    };
+    const resolved = first === 'missing' || first === 'conflict';
+    el('evidence').textContent = (!held && resolved ?
+      (first === 'missing' ? 'Missing signature resolved. ' : 'Conflicting reports resolved. ') : '') + reasons[current];
+    el('brief').textContent = held ? 'The portal has held the reopening notice. The duty supervisor needs to verify the inspection on site.' :
+      correction ? 'The new inspection replaced the reopening notice. The client can confirm the correction in their tab.' :
+      'The portal sent the standard update. Nobody had to write or approve a message.';
+    el('simulation').hidden = !held && !ready;
+    el('dry').hidden = el('wet').hidden = !held;
+    el('again').hidden = !ready;
+    show(held ? 'Open the client view to see the hold. Then simulate what the supervisor finds below.' :
+      ready ? 'Check the client view. To try a change after publication, simulate a wet floor below.' :
+      correction ? 'Waiting for confirmation. After one minute the duty supervisor gets a reminder to call.' :
+      'No follow-up needed. You can end this session and try another record.');
+    if (correction) {
+      el('timeline').hidden = false;
+      progress();
+    }
+  }
+  bind('automatic',async()=>{
+    const sample = document.querySelector('input[name="sample"]:checked').value;
+    await begin('start-'+sample);
+    el('manual').hidden = next.hidden = true;
+    el('decision').hidden = false;
+    renderDecision(session.stage);
+  });
+  for (const [id,path] of [['dry','signed-dry'],['wet','signed-wet'],['again','reinspection']]) {
+    bind(id,async()=>{
+      // Reconcile with the server if we lost the response to a committed event.
+      try {
+        renderDecision((await request(path,session.operator)).stage);
+      } catch (error) {
+        const {automation} = await request('progress',session.operator);
+        if (automation === session.stage) throw error;
+        renderDecision(automation);
+      }
+    });
+  }
   bind('copy',async()=>{await navigator.clipboard.writeText(el('link').value);el('copied').textContent = 'Link copied. Open it on your phone.';});
   let early = false;
   const stamp = seconds => new Date(seconds*1000).toLocaleTimeString('en-GB');
@@ -130,6 +199,11 @@ if (client) {
         r.callDue ? 'Call the facilities manager now. No acknowledgement received.' :
         r.withdrawn ? 'Call if unconfirmed in '+(60-r.elapsed)+' seconds.' :
         'Check the client view, then simulate the next inspection.';
+      if (r.automation && (r.callDue || r.acknowledged)) {
+        document.body.dataset.state = r.callDue ? 'hold' : 'ready';
+        el('queue').textContent = r.callDue ? '1 exception · Duty supervisor' : 'Confirmed · No action needed';
+        if (r.callDue) el('brief').textContent = 'Call the facilities manager to make sure they know the atrium must stay closed.';
+      }
       if (r.callDue && next.hidden) show('The one-minute wait is over. Follow up by phone.');
       if (r.acknowledged) {
         show('The client confirmed the correction. You can end the session now.');

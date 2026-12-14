@@ -1,8 +1,24 @@
 # The end-of-day handover
 
-[Try the live two-device handover](https://juniper-handover.danieloconnor1778.workers.dev/)
+[Try the published handover](https://juniper-handover.danieloconnor1778.workers.dev/)
 
-Start a session on a laptop. Copy the client link to a phone and keep the operator tab open. Check the draft, simulate the second inspection, correct the room status and publish. The phone displays the published correction. Use fictional details only. Anyone with the client link can read that session. End the session to revoke future reads. Sessions expire after one hour. A previously loaded message may stay visible until the next refresh.
+## Automatic handovers · local preview
+
+Run the cloud app locally using the instructions below. Choose a fictional job and start the automatic handover. This simulates an inspection record arriving. Open the client view on a phone or in another tab. Keep the supervisor tab open.
+
+| Record | Client portal | Staff action |
+|---|---|---|
+| Work complete, inspection passed and floor dry | Reopening notice appears automatically | None |
+| Missing signature or conflicting floor report | Keep the room closed pending checks | Duty supervisor verifies the room. Simulate the signed dry or wet result to publish automatically. |
+| Second inspection confirms a wet floor after reopening | The closure replaces the earlier notice and asks for confirmation | Call if no confirmation arrives within 60 seconds of withdrawal. The prompt clears on acknowledgement. |
+
+The example buttons simulate new records. The server chooses the wording and publishes it in the same database write as the decision. Only the operator can simulate a new record. The client link can acknowledge a correction. The one-minute timer is for the demo. This build has no live inspection feed, external messaging or automatic calls. Reopening conditions are fictional assumptions. Confirm actual operating rules with the service owner before using real records.
+
+For local development use Node 24, Chrome and Wrangler. Run `npm ci`, then `node --test inspection.test.mjs store.test.mjs cloud/*.test.mjs`, `python3 -m unittest` and `node cloud/local-check.mjs`. From cloud/ initialise an empty local D1 database with `wrangler d1 execute juniper-demo --local --file schema.sql`, then run `wrangler dev --local`. Existing databases with correction receipts need upgrade-automation.sql once before switching Workers. The column is nullable so previous sessions retain manual behaviour.
+
+## Manual comparison
+
+Select **Compare with the manual walkthrough** for the original flow. Start a session on a laptop. Copy the client link to a phone and keep the operator tab open. Check the draft, simulate the second inspection, correct the room status and publish. The phone displays the published correction. Use fictional details only. Anyone with the client link can read that session. End the session to revoke future reads. Sessions expire after one hour. A previously loaded message may stay visible until the next refresh.
 
 ## When the client has already seen the first update
 

@@ -94,3 +94,14 @@ button:not(.primary):hover {background:#eaf2eb}
  .operator .row input {flex:1}
  .operator .row button {flex:none;width:auto}
 }
+#examples {border:0;margin:22px 0 18px;padding:0;min-width:0}
+#examples legend {font-weight:650;padding:0 0 8px}
+#examples label {display:flex;align-items:center;gap:12px;padding:12px 4px;border-top:1px solid var(--line);cursor:pointer;font-weight:400}
+#examples label:has(:checked) {color:var(--green);font-weight:650}
+#examples input {flex:none;margin:0;width:19px;height:19px;min-height:0;accent-color:var(--green)}
+#start {width:100%;margin-top:10px}
+#decision {padding-bottom:20px;margin-bottom:16px;border-bottom:1px solid var(--line)}
+#decision h2 {font-size:clamp(1.8rem,4vw,2.15rem);margin:8px 0}
+#queue {color:var(--green)}
+body[data-state=hold] #queue {color:#895208}
+#simulation button {width:100%;margin-top:10px}

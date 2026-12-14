@@ -11,4 +11,4 @@ jobs:
         with:
           node-version: 24
       - run: python3 -m unittest -v
-      - run: node --test inspection.test.mjs store.test.mjs cloud/correction.test.mjs
+      - run: node --test inspection.test.mjs store.test.mjs cloud/correction.test.mjs cloud/automation.test.mjs
