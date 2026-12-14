@@ -35,7 +35,7 @@
       <section class="pair">
         <label for="link">Client view on your phone</label>
         <div class="row"><input id="link" readonly><button id="copy">Copy client link</button></div>
-        <small id="copied" role="status">Anyone with this link can read the published update.</small>
+        <small id="copied" role="status">Anyone with this link can read updates and acknowledge a correction.</small>
       </section>
       <p class="eyebrow" id="step">Latest inspection</p>
       <p id="record"></p>
@@ -45,9 +45,16 @@
     <p id="status" role="status"></p>
     <div id="actions" hidden>
       <button id="next" class="primary">Check draft</button>
+      <button id="early" hidden>Publish R1 before reinspection</button>
+      <section hidden id="timeline">
+        <h2>Correction log</h2>
+        <p id="history"></p>
+        <p id="follow" role="status"></p>
+      </section>
       <button id="end">End session and revoke link</button>
     </div>
     <p id="detail" hidden></p>
+    <button hidden class="primary" id="ack">I understand the atrium must stay closed</button>
   </section>
 </main>
 <script type="module" src="/demo.mjs"></script>

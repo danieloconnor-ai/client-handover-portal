@@ -20,25 +20,61 @@ if (client) {
   show('Checking for a handover…');
   el('desk').remove();
 
-  el('role').textContent = 'Facilities manager · Read only';
+  el('role').textContent = 'Facilities manager';
+  const ack = el('ack');
+  let timer, pending = false;
+  ack.onclick = async () => {
+    if (pending) return;
+    clearTimeout(timer);
+    ack.disabled = true;
+    try {
+      await request('ack-r2',client);
+      ack.hidden = true;
+      el('detail').textContent = 'Correction acknowledged.';
+    } catch {
+      el('detail').textContent = 'Receipt unconfirmed. Please retry or contact the duty supervisor.';
+    } finally {
+      ack.disabled = false;
+      timer = setTimeout(refresh,3000);
+    }
+  };
   async function refresh() {
-    if (document.hidden) return setTimeout(refresh,5000);
+    if (document.hidden) return timer = setTimeout(refresh,5000);
+    pending = true;
+    ack.disabled = true;
     try {
       const result = await request('read',client);
-      if (result.note) {
-        el('detail').textContent = 'Published by the facilities team following the 11:59 inspection (R2).';
+      ack.hidden = !result.corrected || !!result.acknowledged;
+      document.body.dataset.state = result.withdrawn ? 'hold' : '';
+      if (result.withdrawn && !result.corrected) {
+        show('Do not reopen the atrium.');
+        el('detail').textContent = 'The earlier clearance has been withdrawn. A corrected handover will follow.';
+      } else if (result.corrected) {
         show(result.note);
-        return setTimeout(refresh,15000);
+        el('detail').textContent = result.acknowledged ? 'R2 · Correction acknowledged.' :
+          'Correction · R2 replaces the earlier permission to reopen. Please confirm below.';
+      } else {
+        show(result.note || 'Waiting for a published handover.');
+        el('detail').textContent = result.opened ? 'R1 · Keep this page open for changes.' :
+          result.note ? 'Published following the 11:59 inspection (R2).' : 'Updates appear here automatically.';
       }
-      el('detail').textContent = 'Keep this page open. The update will appear here automatically.';
-      show('Waiting for a published handover.');
     } catch (error) {
-      el('detail').textContent = '';
+      ack.hidden = true;
+      el('detail').textContent = 'Confirm access with the duty supervisor.';
       show(error.message);
       if (error.message === 'This session has ended.') return;
+    } finally {
+      pending = false;
+      ack.disabled = false;
     }
-    setTimeout(refresh,5000);
+    timer = setTimeout(refresh,3000);
   }
+  document.addEventListener('visibilitychange',()=>{
+    if (!document.hidden && !pending && !ack.disabled) {
+      clearTimeout(timer);
+      refresh();
+    }
+  });
   refresh();
 } else {
   const draft = el('draft');
@@ -72,22 +108,61 @@ if (client) {
     show('Open the client link on your phone. Then check the draft on this device.');
   });
   bind('copy',async()=>{await navigator.clipboard.writeText(el('link').value);el('copied').textContent = 'Link copied. Open it on your phone.';});
-  draft.oninput = ()=>{ checked = null; next.textContent = 'Check draft'; };
+  let early = false;
+  const stamp = seconds => new Date(seconds*1000).toLocaleTimeString('en-GB');
+  async function progress() {
+    const follow = el('follow');
+    try {
+      const r = await request('progress',session.operator);
+      el('history').textContent = [
+        'Owner · '+r.owner,
+        stamp(r.opened)+' · R1 published',
+        r.withdrawn && stamp(r.withdrawn)+' · Clearance withdrawn',
+        r.corrected && stamp(r.corrected)+' · R2 published',
+        r.acknowledged && stamp(r.acknowledged)+' · Client link acknowledged R2'
+      ].filter(Boolean).join('\n');
+      follow.dataset.due = String(r.callDue);
+      follow.textContent = r.acknowledged ? 'Receipt confirmed.' :
+        r.callDue ? 'Call the facilities manager now. No acknowledgement received.' :
+        r.withdrawn ? 'Call if unconfirmed in '+(60-r.elapsed)+' seconds.' :
+        'Check the phone, then simulate the next inspection.';
+      if (r.acknowledged) return;
+    } catch (error) {
+      follow.textContent = error.message+' Confirm directly with the manager.';
+      if (error.message === 'This session has ended.') return;
+    }
+    setTimeout(progress,3000);
+  }
+  bind('early',async()=>{
+    if (checked !== draft.value || closed || early) return;
+    await request('open',session.operator);
+    early = true;
+    draft.readOnly = true;
+    el('label').textContent = 'Published update';
+    el('early').hidden = true;
+    el('timeline').hidden = false;
+    show('R1 published. Check the phone before the second inspection.');
+    progress();
+  });
+  draft.oninput = ()=>{ el('early').hidden = true; checked = null; next.textContent = 'Check draft'; };
   bind('next',async()=>{
     if (checked !== draft.value) {
       const ok = closed ? reviewClosure(draft.value) : matchRule(draft.value.trim().replace(/[.!]$/,''))?.[1] === 'inspection';
       document.body.dataset.state = ok ? 'ready' : 'hold';
       if (!ok) return show(closed ? 'R2 says the atrium is closed. Try “The atrium is closed.”' : 'R1 says the atrium can reopen. Check the room status.');
       checked = draft.value;
+      el('early').hidden = closed || checked !== 'The atrium can reopen now.';
       next.textContent = closed ? 'Publish to client' : 'Simulate second inspection';
-      show(closed ? 'R2 supports your correction. Publish it to the phone.' : 'R1 supports your draft. Get the next inspection before publishing.');
+      show(closed ? 'R2 supports your correction. Publish it to the phone.' : 'R1 supports your draft. Simulate a new inspection now or publish first to try a later correction.');
     } else if (!closed) {
       await request('close',session.operator);
       closed = true;
+      draft.readOnly = false;
+      el('label').textContent = 'Private draft for the facilities manager';
       document.body.dataset.state = 'hold';
       el('record').textContent = '11:59 · R2 · Closed · Replaces R1';
       draft.oninput();
-      show('The earlier draft is blocked. Change it to “The atrium is closed.” and check again.');
+      show(early ? 'R1 withdrawn. Publish “The atrium is closed.” and confirm receipt.' : 'The earlier draft is blocked. Change it to “The atrium is closed.” and check again.');
     } else {
       await request('publish',session.operator,checked);
       el('label').textContent = 'Published update';
