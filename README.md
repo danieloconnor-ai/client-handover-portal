@@ -2,9 +2,9 @@
 
 [Try the published handover](https://juniper-handover.danieloconnor1778.workers.dev/)
 
-## Automatic handovers · local preview
+## Automatic handovers
 
-Run the cloud app locally using the instructions below. Choose a fictional job and start the automatic handover. This simulates an inspection record arriving. Open the client view on a phone or in another tab. Keep the supervisor tab open.
+Open the published handover above. Choose a fictional job and start the automatic handover. This simulates an inspection record arriving. Open the client view on a phone or in another tab. Keep the supervisor tab open.
 
 | Record | Client portal | Staff action |
 |---|---|---|
