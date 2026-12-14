@@ -8,6 +8,7 @@ CREATE TABLE IF NOT EXISTS sessions (
   corrected INTEGER,
   acknowledged INTEGER,
   owner TEXT,
+  automation TEXT,
   expires INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS expiry ON sessions(expires);

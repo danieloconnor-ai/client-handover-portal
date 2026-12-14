@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Juniper House · Live handover</title>
-  <meta name="description" content="Check a draft on your laptop, then watch the corrected update appear on your phone.">
+  <meta name="description" content="Try three fictional inspections and see which updates need a supervisor.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Try the live handover on two devices">
-  <meta property="og:description" content="You’ve told the client they can reopen. Now the room has to stay closed. Try both sides of the handover.">
+  <meta property="og:title" content="Juniper House · Can the atrium reopen?">
+  <meta property="og:description" content="Compare a routine handover with a missing signature or a conflicting inspection report.">
   <meta property="og:url" content="https://juniper-handover.danieloconnor1778.workers.dev/">
   <meta property="og:image" content="https://juniper-handover.danieloconnor1778.workers.dev/handover.png">
   <meta property="og:image:width" content="1200">
@@ -21,22 +21,30 @@
   <section class="hero">
     <p class="eyebrow" id="role">Juniper House · London</p>
     <h1 id="title">Can the atrium reopen?</h1>
-    <p id="brief">You’ve told the client they can let people back in. A second inspection changes that. How do you know they’ve seen the correction?</p>
+    <p id="brief">The cleaning team has finished. See which updates go straight to reception and which need a supervisor.</p>
     <div class="atrium" aria-hidden="true"></div>
   </section>
   <section class="panel">
     <div id="welcome">
-      <p class="eyebrow">Interactive demo · 2 minutes</p>
-      <h2>Try both sides of the handover</h2>
-      <ol>
-        <li><strong>Start here as the supervisor.</strong> You’ll be checking a draft for the client.</li>
-        <li><strong>Open the client view</strong> on your phone or in another tab. Publish the draft as supervisor, then run a second inspection.</li>
-        <li><strong>Confirm the correction</strong> as the client, then switch back to see the receipt.</li>
-      </ol>
-      <button class="primary" id="start">Start the walkthrough →</button>
+      <p class="eyebrow">Juniper House · Interactive demo</p>
+      <h2>Try a handover</h2>
+      <p>Choose a job record. The portal checks it as soon as you start. You can follow along as the client in another tab or on your phone.</p>
+      <fieldset id="examples">
+        <legend>Which record should come in?</legend>
+        <label><input type="radio" name="sample" value="ready" checked> All checks passed</label>
+        <label><input type="radio" name="sample" value="missing"> Inspection signature missing</label>
+        <label><input type="radio" name="sample" value="conflict"> Inspector signed off, but the floor is wet</label>
+      </fieldset>
+      <button class="primary" id="automatic">Start the automatic handover →</button>
+      <button id="start">Compare with the manual walkthrough</button>
       <small>Fictional job · No sign-in · Link expires in one hour</small>
     </div>
     <div id="desk" hidden>
+      <section id="decision" hidden>
+        <p class="eyebrow" id="queue"></p>
+        <h2 id="outcome"></h2>
+        <p id="evidence"></p>
+      </section>
       <section class="pair">
         <label for="link">Open the client view</label>
         <a id="tab" target="_blank" rel="noopener noreferrer">View in a new tab ↗</a>
@@ -44,13 +52,21 @@
         <div class="row"><input id="link" readonly><button id="copy">Copy client link</button></div>
         <small id="copied" role="status">Anyone with this link can view and confirm updates.</small>
       </section>
+      <div id="manual">
       <p class="eyebrow" id="step">Latest inspection</p>
       <p id="record"></p>
       <label id="label" for="draft">Private draft for the facilities manager</label>
       <textarea id="draft" maxlength="500" aria-describedby="status">The atrium can reopen now.</textarea>
+      </div>
     </div>
     <p id="status" role="status"></p>
     <div id="actions" hidden>
+      <div id="simulation" hidden>
+        <p class="eyebrow">Simulate a new inspection record</p>
+        <button id="dry" class="primary">Signed inspection · Floor dry</button>
+        <button id="wet">Signed inspection · Floor wet</button>
+        <button id="again">Second inspection · Floor now wet</button>
+      </div>
       <button id="suggest" hidden>Use “The atrium is closed.”</button>
       <button id="early" class="primary" hidden>Publish the reopening notice</button>
       <button id="next" class="primary">Check draft</button>

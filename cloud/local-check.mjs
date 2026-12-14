@@ -21,6 +21,43 @@ const origin='http://127.0.0.1:'+server.address().port;
 let browser;
 try {
   browser=await chromium.launch({channel:'chrome'});
+  for (const scenario of ['ready','missing','conflict']) {
+    const desk=await browser.newPage({viewport:{width:390,height:844},hasTouch:true});
+    desk.setDefaultTimeout(9000);
+    await desk.goto(origin);
+    await desk.check('input[value="'+scenario+'"]');
+    await desk.tap('#automatic');
+    await desk.waitForSelector('#link');
+    const [phone]=await Promise.all([desk.waitForEvent('popup'),desk.tap('#tab')]);
+    await phone.setViewportSize({width:320,height:740});
+    phone.setDefaultTimeout(9000);
+    assert.equal(await desk.isVisible('#draft'),false);
+    if (scenario!=='ready') {
+      await phone.getByText('Keep the atrium closed while we check.').waitFor();
+      await desk.tap(scenario==='missing'?'#dry':'#wet');
+    }
+    if (scenario!=='conflict') {
+      await phone.getByText('The atrium can reopen now.').waitFor();
+      await desk.tap('#again');
+      if (scenario==='ready') {
+        db.exec('UPDATE sessions SET withdrawn=withdrawn-61');
+        await desk.getByText('1 exception · Duty supervisor').waitFor();
+        await desk.getByText(/Call the facilities manager now/).waitFor();
+      }
+      await phone.tap('#ack');
+      await desk.getByText('Receipt confirmed.').waitFor();
+      await desk.getByText('Confirmed · No action needed').waitFor();
+    }
+    await phone.getByText('The atrium is closed.').waitFor();
+    for (const page of [desk,phone]) {
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    }
+    await desk.tap('#end');
+    await desk.waitForSelector('#automatic');
+    await desk.close();
+    await phone.close();
+    console.log('PASS automatic',scenario);
+  }
   for(const early of [true,false]){
     const desk=await browser.newPage({viewport:{width:1100,height:800}});
     const phone=await browser.newPage({viewport:{width:320,height:740},hasTouch:true});
