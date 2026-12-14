@@ -130,7 +130,7 @@ if (client) {
         r.callDue ? 'Call the facilities manager now. No acknowledgement received.' :
         r.withdrawn ? 'Call if unconfirmed in '+(60-r.elapsed)+' seconds.' :
         'Check the client view, then simulate the next inspection.';
-      if (r.callDue && next.hidden) show(follow.textContent);
+      if (r.callDue && next.hidden) show('The one-minute wait is over. Follow up by phone.');
       if (r.acknowledged) {
         show('The client confirmed the correction. You can end the session now.');
         el('brief').textContent = 'Handover complete. The history below shows when the client responded.';
