@@ -19,3 +19,4 @@ jobs:
           trap 'kill "$!"' EXIT
           curl --retry 5 --retry-connrefused --fail http://127.0.0.1:18743/live.html -o /dev/null
           node journey.cjs
+      - run: node cloud/local-check.mjs

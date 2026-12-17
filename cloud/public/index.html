@@ -35,8 +35,9 @@
         <label><input type="radio" name="sample" value="missing"> Inspection signature missing</label>
         <label><input type="radio" name="sample" value="conflict"> Inspector signed off, but the floor is wet</label>
       </fieldset>
-      <button class="primary" id="automatic">Start the automatic handover →</button>
-      <button id="start">Compare with the manual walkthrough</button>
+      <small id="loading" role="status">Loading the handover. If the buttons stay unavailable, check your connection and reload.</small>
+      <button class="primary" id="automatic" disabled>Start the automatic handover →</button>
+      <button id="start" disabled>Compare with the manual walkthrough</button>
       <small>Fictional job · No sign-in · Link expires in one hour</small>
     </div>
     <div id="desk" hidden>

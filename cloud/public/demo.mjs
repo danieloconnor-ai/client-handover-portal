@@ -274,6 +274,10 @@ if (client) {
     }
   });
   bind('end',async()=>{await request('end',session.operator); location.reload();});
+  // Both start actions now have listeners, including on a slow first load.
+  el('automatic').disabled = false;
+  el('start').disabled = false;
+  el('loading')?.remove();
 }
 window.addEventListener('hashchange',event=>{
   if (!client && session && location.hash) {

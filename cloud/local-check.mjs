@@ -21,6 +21,27 @@ const origin='http://127.0.0.1:'+server.address().port;
 let browser;
 try {
   browser=await chromium.launch({channel:'chrome'});
+  // Force a slow first visit so a fast local connection cannot mask a lost click.
+  const loading=await browser.newPage();
+  let resume;
+  const pending=new Promise(resolve=>{resume=resolve});
+  await loading.route('**/demo.mjs',async route=>{
+    await pending;
+    await route.continue();
+  });
+  try {
+    await loading.goto(origin,{waitUntil:'commit'});
+    await loading.waitForSelector('#automatic');
+    for(const id of ['automatic','start']){
+      assert.ok(await loading.isDisabled('#'+id),id+' must be disabled until handlers attach');
+    }
+  } finally {
+    resume();
+  }
+  await loading.waitForLoadState('load');
+  for(const id of ['automatic','start'])assert.ok(await loading.isEnabled('#'+id));
+  await loading.close();
+  console.log('PASS slow startup');
   for (const scenario of ['ready','missing','conflict']) {
     const desk=await browser.newPage({viewport:{width:390,height:844},hasTouch:true});
     desk.setDefaultTimeout(9000);
