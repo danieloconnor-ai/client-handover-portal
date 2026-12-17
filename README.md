@@ -63,3 +63,16 @@ This static exercise includes a local copy of the [reviewer’s reopening langua
 Daniel O’Connor maintains the browser walkthrough and a separate Node 24 SQLite example. Both import the same JavaScript closure reviewer. It accepts a single recognised atrium status and holds unfamiliar wording, extra promises and other rooms. Pages keeps each walkthrough in its own tab. The SQLite example takes a trusted principal, checks job membership and the latest inspection in the write statement, and permits one publication per inspection. It has no hosted API or login.
 
 Run `node --test inspection.test.mjs store.test.mjs` and `node performance.mjs` with Node 24. For the touch test, install Chrome and run `npm ci`, serve this directory with `python3 -m http.server 18743 --bind 127.0.0.1` and run `node journey.cjs`. Pass a full inspection URL to test a deployed copy.
+
+## Reproduce the visitor journey
+
+[Choose one screen or two](https://danieloconnor-ai.github.io/client-handover-portal/live.html). On one screen, check the draft and change the inspection before publishing. The original wording must stay blocked. Use the suggested correction, check it again and publish. The client should see the closure.
+
+Daniel O’Connor maintains the public demo. Plain browser JavaScript keeps the practice route independent of the hosted service. Use fictional records only. With Python 3.12, Node 24 and Chrome installed, run the following in this directory.
+
+    npm ci --ignore-scripts
+    python3 -m unittest -v
+    node --test inspection.test.mjs store.test.mjs cloud/correction.test.mjs cloud/automation.test.mjs
+    python3 -m http.server 18743 --bind 127.0.0.1
+
+In another terminal run `node journey.cjs` in the same directory. It checks the practice flow at three widths. It does not publish to the live client service.

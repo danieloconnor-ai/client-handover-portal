@@ -4,7 +4,11 @@ const assert = require('node:assert/strict');
 async function journey(browser, width, url) {
   const page = await browser.newPage({viewport:{width, height:800}, hasTouch:true});
   page.setDefaultTimeout(8000);
-  await page.goto(url);
+  await page.goto(new URL('live.html', url).href);
+  await page.tap('nav a[href="#solo"]');
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await page.tap('#solo a');
+  await page.waitForURL(url);
   const tap = id => page.locator('#' + id).tap();
   for (const id of ['check','change','publish']) await tap(id);
   assert.match(await page.innerText('#status'), /blocked/i);

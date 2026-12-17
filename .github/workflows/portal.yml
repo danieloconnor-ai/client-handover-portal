@@ -12,3 +12,10 @@ jobs:
           node-version: 24
       - run: python3 -m unittest -v
       - run: node --test inspection.test.mjs store.test.mjs cloud/correction.test.mjs cloud/automation.test.mjs
+      - run: npm ci --ignore-scripts
+      - name: Exercise the single-screen visitor journey
+        run: |
+          python3 -m http.server 18743 --bind 127.0.0.1 &
+          trap 'kill "$!"' EXIT
+          curl --retry 5 --retry-connrefused --fail http://127.0.0.1:18743/live.html -o /dev/null
+          node journey.cjs
